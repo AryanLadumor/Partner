@@ -30,12 +30,12 @@ const Connections = () => {
   // Empty State Fallback View Panel
   if (userConnections.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center text-center min-h-[50vh] w-full max-w-md mx-auto px-4 py-8 animate-fadeIn">
-        <div className="w-20 h-20 rounded-full bg-base-200 flex items-center justify-center shadow-lg border border-base-300 mb-6 text-4xl" aria-hidden="true">
+      <div className="partner-empty flex flex-col items-center justify-center text-center min-h-[50vh] w-full max-w-xl mx-auto px-4 py-8 animate-fadeIn">
+        <div className="partner-empty-mark" aria-hidden="true">
           🤝
         </div>
-        <h3 className="text-2xl font-serif font-black text-base-content">No Connections Yet</h3>
-        <p className="text-sm text-base-content/60 mt-3 leading-relaxed">
+        <h3 className="partner-heading">No Connections Yet</h3>
+        <p className="text-base mt-4 leading-relaxed">
           Keep exploring the discover feed! Connect with local developers to start building your tech network.
         </p>
       </div>
@@ -43,13 +43,13 @@ const Connections = () => {
   }
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+    <div className="w-full max-w-6xl mx-auto">
       {/* Tab Context Section Header */}
       <div className="mb-6">
-        <h2 className="text-2xl font-serif font-black tracking-tight text-base-content">
+        <h2 className="partner-heading">
           Your Network
         </h2>
-        <p className="text-xs font-semibold text-base-content/50 uppercase tracking-wider mt-1">
+        <p className="text-base text-base-content/75 mt-3">
           {userConnections.length} Active {userConnections.length === 1 ? "Connection" : "Connections"}
         </p>
       </div>
@@ -59,7 +59,7 @@ const Connections = () => {
           - 2 columns on tablet screens
           - 3 columns on full desktop monitors
       */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
         {userConnections.map((connection) => (
           <ConnectionsCard key={connection._id} user={connection} />
         ))}

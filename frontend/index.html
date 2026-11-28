@@ -3,17 +3,63 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    (() => {
+      const storageKey = "partner-theme";
+      const root = document.documentElement;
+
+      try {
+        if (localStorage.getItem(storageKey) === "light") {
+          root.dataset.theme = "light";
+        }
+      } catch {
+        // The theme can still be changed for this page if storage is unavailable.
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const buttons = document.querySelectorAll("[data-theme-option]");
+
+        function updateButtons() {
+          buttons.forEach((button) => {
+            button.setAttribute("aria-pressed", String(button.dataset.themeOption === root.dataset.theme));
+          });
+        }
+
+        buttons.forEach((button) => {
+          button.addEventListener("click", () => {
+            root.dataset.theme = button.dataset.themeOption;
+            updateButtons();
+
+            try {
+              localStorage.setItem(storageKey, root.dataset.theme);
+            } catch {
+              // Keep the current selection even when it cannot be saved.
+            }
+          });
+        });
+
+        updateButtons();
+      }, { once: true });
+    })();
+  </script>
 
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <!-- Script need for razorpay dialogbox-->
 
-  <link rel="icon" type="image/png" href="/image.jpg" />
+  <link rel="icon" type="image/jpeg" href="/image.jpg" />
   <title>Partner</title>
 </head>
 
 <body>
+  <div class="theme-switch" role="group" aria-label="Color theme">
+    <button type="button" data-theme-option="light" aria-label="Light theme" title="Light theme" aria-pressed="false">
+      <span class="theme-icon" aria-hidden="true">☼</span>
+    </button>
+    <button type="button" data-theme-option="dark" aria-label="Dark theme" title="Dark theme" aria-pressed="true">
+      <span class="theme-icon theme-icon-moon" aria-hidden="true">☾</span>
+    </button>
+  </div>
   <div id="root"></div>
   <script type="module" src="/src/main.jsx"></script>
 </body>

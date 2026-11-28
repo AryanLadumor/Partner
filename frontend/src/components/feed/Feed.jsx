@@ -35,11 +35,10 @@ const Feed = () => {
     return (
       <div className="w-full flex justify-center px-2 py-4">
         <div
-          className="card w-full max-w-sm bg-base-200 border border-base-300 shadow-2xl overflow-hidden shrink-0"
-          style={{ height: "540px" }}
+          className="card partner-panel partner-profile-card w-full shrink-0"
         >
-          <div className="h-1/2 w-full bg-base-300 skeleton rounded-none" />
-          <div className="card-body p-5 flex flex-col justify-between h-1/2 bg-base-200">
+          <div className="partner-profile-photo w-full bg-base-300 skeleton rounded-none" />
+          <div className="card-body flex min-h-64 flex-col justify-between gap-5">
             <div className="space-y-3">
               <div className="h-6 w-3/4 bg-base-300 skeleton rounded-lg" />
               <div className="h-4 w-full bg-base-300 skeleton rounded-lg" />
@@ -57,12 +56,12 @@ const Feed = () => {
 
   if (feed.length <= 0) {
     return (
-      <div className="flex flex-col items-center justify-center text-center min-h-[50vh] w-full max-w-md mx-auto px-4 py-8 animate-fadeIn">
-        <div className="w-20 h-20 rounded-full bg-base-200 flex items-center justify-center shadow-lg border border-base-300 mb-6 text-4xl" aria-hidden="true">
+      <div className="partner-empty flex flex-col items-center justify-center text-center min-h-[50vh] w-full max-w-xl mx-auto px-4 py-8 animate-fadeIn">
+        <div className="partner-empty-mark" aria-hidden="true">
           ✨
         </div>
-        <h3 className="text-2xl font-serif font-black text-base-content">No More Profiles</h3>
-        <p className="text-sm text-base-content/60 mt-3 leading-relaxed">
+        <h3 className="partner-heading">No More Profiles</h3>
+        <p className="text-base mt-4 leading-relaxed">
           You've matched or reviewed all active developer portfolios in your area. Check back later to see who is coding nearby!
         </p>
       </div>
@@ -70,7 +69,7 @@ const Feed = () => {
   }
 
   return (
-    <div className="m-3 p-2 flex justify-center">
+    <div className="w-full flex flex-col items-center">
       {error && (
         <div className="alert alert-error bg-error/10 border-error/20 text-error text-sm rounded-xl py-2.5 px-4 mb-4 flex items-start gap-2" role="alert">
           <span>{error}</span>

@@ -15,9 +15,9 @@ const ProfileCardPreview = ({ user }) => {
   const emblem = getGenderEmblem(gender);
 
   return (
-    <div className="card w-full max-w-sm bg-base-200 border border-base-300 shadow-2xl overflow-hidden shrink-0" style={{ height: "540px" }}>
+    <div className="card partner-panel partner-profile-card w-full shrink-0">
       {/* Profile Image Section */}
-      <div className="relative h-1/2 w-full bg-base-300 shrink-0">
+      <div className="partner-profile-photo relative w-full bg-base-300 shrink-0">
         <img
           src={photoURL || "https://example.com/default-avatar.png"}
           alt="Preview profile avatar"
@@ -27,7 +27,7 @@ const ProfileCardPreview = ({ user }) => {
         />
 
         {/* Subtle gradient scrim over picture for visual depth */}
-        <div className="absolute inset-0 bg-gradient-to-t from-base-200 via-transparent to-transparent opacity-60" />
+        <div className="absolute inset-0 bg-gradient-to-t from-base-200 via-transparent to-transparent opacity-35" />
 
         {/* Core Descriptive Badges */}
         <div className="absolute top-4 left-4 right-4 flex justify-between items-center z-10">
@@ -41,46 +41,46 @@ const ProfileCardPreview = ({ user }) => {
       </div>
 
       {/* Profile Details Section */}
-      <div className="card-body p-5 flex flex-col justify-between h-1/2 bg-base-200 min-w-0">
+      <div className="card-body flex min-h-64 flex-col justify-between gap-4 min-w-0">
         <div className="min-w-0">
           {/* Identity Title Heading */}
-          <h3 className="text-xl font-bold tracking-tight text-base-content flex items-baseline gap-1.5 min-w-0">
+          <h3 className="text-2xl font-extrabold tracking-tight text-base-content flex flex-wrap items-baseline gap-x-1.5 min-w-0">
             <span className="truncate">{firstName || "Your Name"}</span>
             {lastName && (
-              <span className="font-serif italic font-normal text-base-content/60 text-lg truncate">
+              <span className="truncate">
                 {lastName}
               </span>
             )}
           </h3>
 
           {/* Profile Bio Description */}
-          <p className="text-sm text-base-content/70 mt-2 line-clamp-3 leading-relaxed font-medium min-h-[4.25rem] break-words">
+          <p className="text-base text-base-content/80 mt-2 line-clamp-3 leading-relaxed min-h-[4.5rem] break-words">
             {about || "Tell other local developers about your background, projects, or stack interests..."}
           </p>
         </div>
 
         {/* Technical Skills Array */}
         <div className="mt-2 min-w-0">
-          <div className="flex flex-wrap gap-1.5 overflow-hidden max-h-16">
+          <div className="flex flex-wrap gap-1.5">
             {skills && skills.length > 0 ? (
               skills.map((skill, index) => (
                 <span
                   key={index}
-                  className="badge badge-sm bg-base-300 text-base-content/80 border-base-300 font-bold uppercase tracking-wider text-[10px] truncate"
+                  className="badge partner-skill truncate"
                 >
                   {skill}
                 </span>
               ))
             ) : (
-              <span className="text-xs italic text-base-content/40 font-medium">No skills cataloged</span>
+              <span className="text-sm text-base-content/65">No skills cataloged</span>
             )}
           </div>
         </div>
 
         {/* Professional Static Footer Badge (Replaces Match Swipe Buttons) */}
         <div className="mt-4 pt-3 border-t border-base-300/40 w-full flex items-center justify-center">
-          <span className="text-xs font-bold uppercase tracking-widest text-success bg-success/10 border border-success/20 px-4 py-2 rounded-xl flex items-center gap-1.5 w-full justify-center">
-            <span className="w-2 h-2 rounded-full bg-success animate-pulse" aria-hidden="true"></span>
+          <span className="text-sm font-semibold text-base-content bg-base-300 border border-base-300 px-4 py-2 rounded-full flex items-center gap-1.5 w-full justify-center">
+            <span className="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
             Public Discoverable Card
           </span>
         </div>

@@ -151,12 +151,12 @@ const Chat = () => {
   };
 
   return (
-    <div className="w-full max-w-3xl mx-auto px-2 sm:px-4 py-4 h-[calc(100vh-6rem)] flex flex-col justify-between">
+    <div className="partner-chat w-full max-w-4xl mx-auto flex flex-col gap-3">
       {/* Dynamic Conversation Header Bar context panel */}
-      <div className="flex items-center gap-3 bg-base-200 border border-base-300 rounded-2xl p-3 shadow-md shrink-0">
+      <div className="partner-panel flex items-center gap-3 p-3 sm:p-4 shrink-0">
         <Link
           to="/connections"
-          className="btn btn-ghost btn-circle btn-sm md:flex hidden items-center justify-center focus-visible:ring-2 focus-visible:ring-primary/50"
+          className="btn partner-quiet-button btn-circle w-11 h-11 shrink-0"
           aria-label="Back to connections"
         >
           ‹
@@ -175,19 +175,19 @@ const Chat = () => {
           </div>
         </div>
         <div>
-          <h3 className="font-bold text-sm tracking-tight text-base-content">
+          <h3 className="font-extrabold text-lg tracking-tight text-base-content">
             {targetUser
               ? `${targetUser.firstName} ${targetUser.lastName || ""}`
               : "Loading Contact..."}
           </h3>
-          <span className="text-[10px] text-success font-bold uppercase tracking-wider block mt-0.5">
+          <span className="text-sm text-base-content/70 block">
             Active Connection Channel
           </span>
         </div>
       </div>
 
       {/* Primary Message Bubble Stream Window */}
-      <div className="flex-1 overflow-y-auto my-4 p-4 bg-base-200/40 border border-base-300/60 rounded-2xl shadow-inner space-y-4">
+      <div className="partner-panel flex-1 min-h-0 overflow-y-auto p-3 sm:p-6 space-y-4">
         {messages.map((msg, i) => {
           const isMe = String(msg.senderId) === String(userId);
 
@@ -222,20 +222,17 @@ const Chat = () => {
                 </div>
               </div>
 
-              <div className="chat-header text-xs text-base-content/40 font-semibold mb-0.5 px-1 flex items-baseline gap-1.5">
+              <div className="chat-header text-sm text-base-content/75 font-semibold mb-1 px-1 flex flex-wrap items-baseline gap-1.5">
                 <span>
                   {currentFirstName} {currentLastName || ""}
                 </span>
-                <time className="text-[10px] font-medium opacity-70">
+                <time className="text-xs font-normal">
                   {msg.createdAt}
                 </time>
               </div>
 
               <div
-                className={`chat-bubble text-sm font-medium max-w-xs sm:max-w-md leading-relaxed rounded-2xl shadow-sm ${isMe
-                    ? "chat-bubble-primary text-primary-content"
-                    : "chat-bubble-neutral"
-                  }`}
+                className="chat-bubble text-base max-w-[min(28rem,100%)] leading-relaxed rounded-2xl"
               >
                 {msg.newMessage}
               </div>
@@ -246,14 +243,14 @@ const Chat = () => {
       </div>
 
       {/* Input Form Action Bar */}
-      <div className="bg-base-200 border border-base-300 rounded-2xl p-2 shadow-lg shrink-0">
+      <div className="partner-panel p-2 sm:p-3 shrink-0">
         <div className="flex items-center gap-2">
           <input
             id="chat-message-input"
             name="message"
             type="text"
             placeholder="Write a message…"
-            className="input w-full h-11 bg-base-100/60 focus:bg-base-100 font-medium rounded-xl text-sm px-4 focus:border-secondary transition-[background-color,border-color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-secondary/50"
+            className="input partner-field w-full min-w-0 h-12 bg-base-100 px-4"
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && sendMessage()}
@@ -262,7 +259,7 @@ const Chat = () => {
           />
 
           <button
-            className="btn btn-secondary h-11 px-5 rounded-xl font-bold tracking-wide shadow-md shadow-secondary/10 hover:shadow-secondary/20 transition-[background-color,color,border-color,transform,box-shadow] duration-200 active:scale-98 focus-visible:ring-2 focus-visible:ring-secondary/50"
+            className="btn btn-primary h-12 px-5 font-bold shrink-0"
             onClick={sendMessage}
             aria-label="Send message"
           >

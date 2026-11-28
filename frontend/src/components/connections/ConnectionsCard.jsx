@@ -14,13 +14,13 @@ const ConnectionsCard = ({ user }) => {
   };
 
   return (
-    <div className="card bg-base-200 border border-base-300 shadow-lg hover:shadow-xl transition-all duration-300 rounded-2xl overflow-hidden flex flex-col justify-between p-5 group hover:border-primary/20">
+    <div className="card partner-panel partner-directory-card flex flex-col justify-between p-5">
 
       {/* Profile Info Header layout mapping */}
       <div className="flex gap-4 items-start min-w-0">
         {/* Aspect-stabilized Avatar Container frame wrapper */}
         <div className="avatar shrink-0">
-          <div className="w-16 h-16 rounded-full ring-2 ring-base-300 group-hover:ring-primary/40 transition-[ring-color] duration-200 overflow-hidden bg-base-300">
+          <div className="w-13 h-13 rounded-full overflow-hidden bg-base-300">
             <img
               className="w-full h-full object-cover rounded-full"
               src={photoURL || "https://example.com/default-avatar.png"}
@@ -34,11 +34,11 @@ const ConnectionsCard = ({ user }) => {
 
         {/* Identity Information Details Stack context block */}
         <div className="flex flex-col min-w-0 flex-1">
-          <h4 className="font-bold text-md text-base-content truncate tracking-tight">
+          <h4 className="font-extrabold text-lg text-base-content truncate tracking-tight">
             {firstName} {lastName}
           </h4>
 
-          <div className="flex items-center gap-1.5 mt-0.5 text-xs font-semibold text-base-content/60 min-w-0">
+          <div className="flex items-center gap-1.5 mt-0.5 text-sm text-base-content/75 min-w-0">
             <span className="opacity-80" aria-hidden="true">{getGenderIcon(gender)}</span>
             <span className="capitalize truncate">{gender || "Developer"}</span>
             <span className="text-base-content/30" aria-hidden="true">•</span>
@@ -49,7 +49,7 @@ const ConnectionsCard = ({ user }) => {
 
       {/* Connection Bio / Summary Block */}
       <div className="mt-4 flex-1 min-w-0">
-        <p className="text-sm text-base-content/70 font-medium line-clamp-2 leading-relaxed min-h-[2.5rem] break-words">
+        <p className="text-base text-base-content/80 line-clamp-2 leading-relaxed min-h-12 break-words">
           {about || "Hey there! Let's collaborate and build some cool code together."}
         </p>
       </div>
@@ -57,7 +57,7 @@ const ConnectionsCard = ({ user }) => {
       {/* Primary Action Route Button triggers */}
       <div className="mt-5 pt-3 border-t border-base-300/40 w-full">
         <Link to={`/chat/${_id}`} className="block w-full" aria-label={`Send message to ${firstName}`}>
-          <button className="btn btn-primary btn-sm w-full h-10 rounded-xl font-bold tracking-wide shadow-md shadow-primary/10 group-hover:shadow-primary/20 transition-[background-color,color,border-color,transform,box-shadow] duration-200 gap-1.5 focus-visible:ring-2 focus-visible:ring-primary/50">
+          <button className="btn btn-primary w-full h-11 font-bold gap-2">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"

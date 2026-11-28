@@ -25,13 +25,13 @@ const ProfilePage = () => {
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div className="w-full max-w-6xl mx-auto">
       {/* Section Header Wrapper Context */}
       <div className="mb-6">
-        <h2 className="text-2xl font-serif font-black tracking-tight text-base-content">
+        <h2 className="partner-heading">
           Account Settings
         </h2>
-        <p className="text-xs font-semibold text-base-content/50 uppercase tracking-wider mt-1">
+        <p className="text-base text-base-content/75 mt-3">
           Manage your cluster identity and public profile card
         </p>
       </div>
@@ -45,13 +45,13 @@ const ProfilePage = () => {
         </div>
 
         {/* Live Visual Preview Column Panel */}
-        <div className="w-full lg:w-auto shrink-0 flex flex-col items-center sticky top-24">
-          <span className="text-xs font-bold uppercase tracking-widest text-base-content/40 mb-3 bg-base-200 px-3 py-1 rounded-full border border-base-300">
+        <div className="w-full lg:w-auto shrink-0 flex flex-col items-center lg:sticky lg:top-24">
+          <span className="partner-skill inline-flex items-center mb-3">
             Live Preview Card
           </span>
           
           {/* Card Container constraints */}
-          <div className="w-full max-w-sm shrink-0">
+          <div className="w-full max-w-[27rem] lg:w-[22rem] xl:w-[25rem] shrink-0">
             <ProfileCardPreview user={parsedPreviewUser} />
           </div>
         </div>

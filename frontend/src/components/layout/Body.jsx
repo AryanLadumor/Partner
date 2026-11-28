@@ -36,7 +36,7 @@ const Body = () => {
         flex-1: Forces this element to grow and fill all available vertical space, 
         automatically pinning the footer to the bottom of the viewport.
       */}
-      <main className="flex-1 w-full app-container py-6 sm:py-8 flex flex-col justify-center">
+      <main className="flex-1 app-container py-9 sm:py-12 flex flex-col justify-center">
         <Outlet />
       </main>
 

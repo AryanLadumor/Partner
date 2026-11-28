@@ -102,9 +102,9 @@ const EditProfile = ({ user, onFormChange }) => {
 
   return (
     <>
-      <div className="card bg-base-200 border border-base-300 w-full shadow-xl rounded-2xl overflow-hidden">
-        <form onSubmit={saveProfile} className="card-body p-5 sm:p-7 space-y-4">
-          <h3 className="card-title text-lg font-bold tracking-tight text-base-content border-b border-base-300 pb-3 mb-1">
+      <div className="card partner-panel w-full">
+        <form onSubmit={saveProfile} className="card-body p-5 sm:p-8 space-y-4">
+          <h3 className="card-title text-xl font-extrabold tracking-tight text-base-content border-b border-base-300 pb-4 mb-1">
             Personal Information
           </h3>
 
@@ -112,7 +112,7 @@ const EditProfile = ({ user, onFormChange }) => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="form-control">
               <label htmlFor="first-name" className="label py-1 px-0.5">
-                <span className="label-text text-xs font-bold uppercase text-base-content/60 tracking-wider">First Name *</span>
+                <span className="label-text partner-label">First Name *</span>
               </label>
               <input
                 id="first-name"
@@ -121,7 +121,7 @@ const EditProfile = ({ user, onFormChange }) => {
                 autoComplete="given-name"
                 spellCheck={false}
                 placeholder="First Name"
-                className="input input-bordered w-full h-11 bg-base-100/40 focus:bg-base-100 font-medium rounded-xl text-sm"
+                className="input partner-field w-full h-12 bg-base-100"
                 value={firstName}
                 onChange={(e) => setFirstname(e.target.value)}
                 disabled={loading}
@@ -130,7 +130,7 @@ const EditProfile = ({ user, onFormChange }) => {
 
             <div className="form-control">
               <label htmlFor="last-name" className="label py-1 px-0.5">
-                <span className="label-text text-xs font-bold uppercase text-base-content/60 tracking-wider">Last Name</span>
+                <span className="label-text partner-label">Last Name</span>
               </label>
               <input
                 id="last-name"
@@ -139,7 +139,7 @@ const EditProfile = ({ user, onFormChange }) => {
                 autoComplete="family-name"
                 spellCheck={false}
                 placeholder="Last Name"
-                className="input input-bordered w-full h-11 bg-base-100/40 focus:bg-base-100 font-medium rounded-xl text-sm"
+                className="input partner-field w-full h-12 bg-base-100"
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
                 disabled={loading}
@@ -151,7 +151,7 @@ const EditProfile = ({ user, onFormChange }) => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div className="form-control">
               <label htmlFor="age" className="label py-1 px-0.5">
-                <span className="label-text text-xs font-bold uppercase text-base-content/60 tracking-wider">Age (18 - 55)</span>
+                <span className="label-text partner-label">Age (18 - 55)</span>
               </label>
               <input
                 id="age"
@@ -160,16 +160,16 @@ const EditProfile = ({ user, onFormChange }) => {
                 placeholder="Age"
                 min="18"
                 max="55"
-                className="input input-bordered w-full h-11 bg-base-100/40 focus:bg-base-100 font-medium rounded-xl text-sm"
+                className="input partner-field w-full h-12 bg-base-100"
                 value={age}
                 onChange={(e) => setAge(e.target.value)}
                 disabled={loading}
               />
             </div>
 
-            <div className="form-control h-11 justify-center bg-base-100/30 border border-base-300 rounded-xl px-4">
+            <div className="form-control partner-field h-12 justify-center bg-base-100 border px-4">
               <div className="flex justify-around gap-2">
-                <label htmlFor="gender-male" className="flex items-center gap-2 cursor-pointer text-xs font-bold uppercase tracking-wider text-base-content/70">
+                <label htmlFor="gender-male" className="flex items-center gap-2 cursor-pointer text-sm text-base-content/80">
                   <input
                     id="gender-male"
                     type="radio"
@@ -183,12 +183,12 @@ const EditProfile = ({ user, onFormChange }) => {
                   Male
                 </label>
 
-                <label htmlFor="gender-female" className="flex items-center gap-2 cursor-pointer text-xs font-bold uppercase tracking-wider text-base-content/70">
+                <label htmlFor="gender-female" className="flex items-center gap-2 cursor-pointer text-sm text-base-content/80">
                   <input
                     id="gender-female"
                     type="radio"
                     name="profile-gender"
-                    className="radio radio-secondary radio-sm"
+                    className="radio radio-primary radio-sm"
                     value="female"
                     checked={gender === "female"}
                     onChange={(e) => setGender(e.target.value)}
@@ -203,7 +203,7 @@ const EditProfile = ({ user, onFormChange }) => {
           {/* Avatar File Selector */}
           <div className="form-control">
             <label htmlFor="photo-upload" className="label py-1 px-0.5">
-              <span className="label-text text-xs font-bold uppercase text-base-content/60 tracking-wider">Profile Picture</span>
+              <span className="label-text partner-label">Profile Picture</span>
             </label>
             <div className="flex items-center gap-4 w-full">
               <input
@@ -211,7 +211,7 @@ const EditProfile = ({ user, onFormChange }) => {
                 name="avatar"
                 type="file"
                 accept="image/*"
-                className="file-input file-input-bordered file-input-primary w-full bg-base-100/40 rounded-xl text-sm"
+                className="file-input file-input-primary partner-field w-full h-12 bg-base-100"
                 onChange={handleImageUpload}
                 disabled={loading || uploadingImage}
               />
@@ -224,14 +224,14 @@ const EditProfile = ({ user, onFormChange }) => {
           {/* Core Stack Skill Sets list tags inputs block */}
           <div className="form-control">
             <label htmlFor="skills" className="label py-1 px-0.5">
-              <span className="label-text text-xs font-bold uppercase text-base-content/60 tracking-wider">Skills (Comma Separated)</span>
+              <span className="label-text partner-label">Skills (Comma Separated)</span>
             </label>
             <input
               id="skills"
               name="skills"
               type="text"
               placeholder="React, Node, TypeScript, MLOps…"
-              className="input input-bordered w-full h-11 bg-base-100/40 focus:bg-base-100 font-medium rounded-xl text-sm"
+              className="input partner-field w-full h-12 bg-base-100"
               value={skills}
               onChange={(e) => setSkills(e.target.value)}
               disabled={loading}
@@ -241,13 +241,13 @@ const EditProfile = ({ user, onFormChange }) => {
           {/* Biography About Box Controller input block */}
           <div className="form-control">
             <label htmlFor="biography" className="label py-1 px-0.5">
-              <span className="label-text text-xs font-bold uppercase text-base-content/60 tracking-wider">Biography</span>
+              <span className="label-text partner-label">Biography</span>
             </label>
             <textarea
               id="biography"
               name="about"
               placeholder="Tell other local developers about your background, projects, or stack interests…"
-              className="textarea textarea-bordered w-full h-24 bg-base-100/40 focus:bg-base-100 font-medium rounded-xl p-3 text-sm leading-relaxed"
+              className="textarea partner-field w-full h-28 bg-base-100 p-4 leading-relaxed"
               value={about}
               onChange={(e) => setAbout(e.target.value)}
               disabled={loading}

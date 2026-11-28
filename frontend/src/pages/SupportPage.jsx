@@ -13,14 +13,14 @@ const SupportPage = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
           {/* Support Actions Side Block */}
-          <div className="space-y-4 bg-base-100/40 p-4 border border-base-300 rounded-xl">
+          <div className="space-y-4 bg-base-100 p-5 border border-base-300 rounded-3xl">
             <h4 className="font-bold text-base-content text-base">🔧 Repository Diagnostics</h4>
-            <p className="text-xs text-base-content/60 leading-relaxed">
+            <p className="text-sm text-base-content/75 leading-relaxed">
               If you discover an issue with the REST endpoints or real-time web socket channels, log an engineering ticket in the main repository stack.
             </p>
             <a 
               href="mailto:aryanladumor666@gmail.com" 
-              className="btn btn-sm btn-secondary rounded-xl w-full h-10 font-bold"
+              className="btn partner-quiet-button w-full h-11 font-bold"
             >
               Email Technical Support
             </a>
@@ -38,15 +38,15 @@ const SupportPage = () => {
                 <input 
                   type="text" 
                   placeholder="Ticket Subject" 
-                  className="input input-bordered w-full h-10 rounded-xl text-xs font-semibold"
+                  className="input partner-field w-full h-11 bg-base-100"
                 />
                 <textarea 
                   placeholder="Describe your runtime issue or feature suggestion..." 
-                  className="textarea textarea-bordered w-full h-20 rounded-xl text-xs font-semibold p-3"
+                  className="textarea partner-field w-full h-24 bg-base-100 p-4"
                 />
                 <button 
                   onClick={() => setSubmitted(true)}
-                  className="btn btn-primary btn-sm rounded-xl w-full h-10 font-bold text-primary-content"
+                  className="btn btn-primary w-full h-11 font-bold"
                 >
                   Submit Diagnostic Ticket
                 </button>

@@ -48,14 +48,14 @@ const Register = () => {
   };
 
   return (
-    <div className="flex min-h-[90vh] w-full items-center justify-center p-4 sm:p-6">
-      <div className="card bg-base-200 border border-base-300 w-full max-w-xl shadow-2xl rounded-2xl transition-all duration-300 hover:shadow-primary/5">
-        <div className="card-body p-6 sm:p-8">
-          <div className="text-center mb-6">
-            <h2 className="text-3xl font-serif font-black bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent inline-block">
+    <div className="partner-auth flex w-full items-center justify-center px-4 sm:px-6">
+      <div className="card partner-panel max-w-xl">
+        <div className="card-body p-6 sm:p-9">
+          <div className="partner-auth-intro text-center mb-6">
+            <h2 className="partner-heading">
               Create an Account
             </h2>
-            <p className="text-sm text-base-content/60 mt-1.5 font-medium">
+            <p className="text-base text-base-content/75 mt-2">
               Join the developer cluster in your area
             </p>
           </div>
@@ -66,7 +66,7 @@ const Register = () => {
               {/* First Name Container */}
               <div className="form-control">
                 <label htmlFor="firstName" className="label pt-0 pb-1.5 px-1">
-                  <span className="label-text font-semibold text-base-content/70 text-xs uppercase tracking-wider">
+                  <span className="label-text partner-label">
                     First Name *
                   </span>
                 </label>
@@ -77,7 +77,7 @@ const Register = () => {
                   autoComplete="given-name"
                   spellCheck={false}
                   placeholder="John"
-                  className="input input-bordered w-full h-12 bg-base-100/50 rounded-xl focus:bg-base-100 focus:border-primary transition-all font-medium"
+                  className="input partner-field w-full h-12 bg-base-100"
                   value={firstName}
                   onChange={(e) => setFirstname(e.target.value)}
                   disabled={loading}
@@ -87,7 +87,7 @@ const Register = () => {
               {/* Last Name Container */}
               <div className="form-control">
                 <label htmlFor="lastName" className="label pt-0 pb-1.5 px-1">
-                  <span className="label-text font-semibold text-base-content/70 text-xs uppercase tracking-wider">
+                  <span className="label-text partner-label">
                     Last Name
                   </span>
                 </label>
@@ -98,7 +98,7 @@ const Register = () => {
                   autoComplete="family-name"
                   spellCheck={false}
                   placeholder="Doe"
-                  className="input input-bordered w-full h-12 bg-base-100/50 rounded-xl focus:bg-base-100 focus:border-primary transition-all font-medium"
+                  className="input partner-field w-full h-12 bg-base-100"
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
                   disabled={loading}
@@ -109,7 +109,7 @@ const Register = () => {
             {/* Email Input Field Block */}
             <div className="form-control">
               <label htmlFor="email" className="label pt-0 pb-1.5 px-1">
-                <span className="label-text font-semibold text-base-content/70 text-xs uppercase tracking-wider">
+                <span className="label-text partner-label">
                   Email Address *
                 </span>
               </label>
@@ -120,7 +120,7 @@ const Register = () => {
                 autoComplete="email"
                 spellCheck={false}
                 placeholder="john.doe@example.com…"
-                className="input input-bordered w-full h-12 bg-base-100/50 rounded-xl focus:bg-base-100 focus:border-primary transition-all font-medium"
+                className="input partner-field w-full h-12 bg-base-100"
                 value={emailId}
                 onChange={(e) => setEmailId(e.target.value)}
                 disabled={loading}
@@ -130,7 +130,7 @@ const Register = () => {
             {/* Password input Field Block */}
             <div className="form-control">
               <label htmlFor="password" className="label pt-0 pb-1.5 px-1">
-                <span className="label-text font-semibold text-base-content/70 text-xs uppercase tracking-wider">
+                <span className="label-text partner-label">
                   Password *
                 </span>
               </label>
@@ -140,7 +140,7 @@ const Register = () => {
                 type="password"
                 autoComplete="new-password"
                 placeholder="At least 8 strong characters…"
-                className="input input-bordered w-full h-12 bg-base-100/50 rounded-xl focus:bg-base-100 focus:border-primary transition-all font-medium"
+                className="input partner-field w-full h-12 bg-base-100"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={loading}
@@ -152,7 +152,7 @@ const Register = () => {
               {/* Age Numeric Controller Container */}
               <div className="form-control">
                 <label htmlFor="age" className="label pt-0 pb-1.5 px-1">
-                  <span className="label-text font-semibold text-base-content/70 text-xs uppercase tracking-wider">
+                  <span className="label-text partner-label">
                     Age (18 - 55)
                   </span>
                 </label>
@@ -163,7 +163,7 @@ const Register = () => {
                   placeholder="24"
                   min="18"
                   max="55"
-                  className="input input-bordered w-full h-12 bg-base-100/50 rounded-xl focus:bg-base-100 focus:border-primary transition-all font-medium"
+                  className="input partner-field w-full h-12 bg-base-100"
                   value={age}
                   onChange={(e) => setAge(e.target.value)}
                   disabled={loading}
@@ -171,7 +171,7 @@ const Register = () => {
               </div>
 
               {/* Gender Radio Inline Picker Buttons Container */}
-              <div className="form-control h-12 justify-center bg-base-100/30 border border-base-300 rounded-xl px-4">
+              <div className="form-control partner-field h-12 justify-center bg-base-100 border px-4">
                 <div className="flex justify-around gap-2">
                   <label htmlFor="gender-male" className="flex items-center gap-2 cursor-pointer text-sm font-semibold text-base-content/80">
                     <input
@@ -192,7 +192,7 @@ const Register = () => {
                       id="gender-female"
                       type="radio"
                       name="gender"
-                      className="radio radio-secondary radio-sm"
+                      className="radio radio-primary radio-sm"
                       value="female"
                       checked={gender === "female"}
                       onChange={(e) => setGender(e.target.value)}
@@ -229,7 +229,7 @@ const Register = () => {
             <div className="form-control pt-4">
               <button
                 type="submit"
-                className="btn btn-primary w-full h-12 rounded-xl text-base font-bold tracking-wide shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all duration-200"
+                className="btn btn-primary w-full h-12 text-base font-bold"
                 disabled={loading}
               >
                 {loading ? (
@@ -242,11 +242,11 @@ const Register = () => {
           </form>
 
           {/* Login Pathway Redirect links text container block */}
-          <div className="text-center mt-6 pt-5 border-t border-base-300/50 text-sm font-medium text-base-content/60">
+          <div className="text-center mt-5 pt-5 border-t border-base-300 text-sm text-base-content/75">
             Already have an account?{" "}
             <Link
               to="/login"
-              className="text-primary hover:text-primary-focus font-bold transition-colors ml-1 underline underline-offset-4"
+              className="partner-link font-bold ml-1 underline underline-offset-4"
             >
               Log in here
             </Link>

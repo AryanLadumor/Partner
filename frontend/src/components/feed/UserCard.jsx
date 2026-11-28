@@ -1,40 +1,108 @@
-import React, { useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { removeUserFromFeed } from "../../store/feedSlice";
 import apiCall from "../../utils/axiosInstance";
+
+function setSwipeOffset(card, offset) {
+  card.style.setProperty("--swipe-offset", `${offset}px`);
+  card.style.setProperty("--swipe-angle", `${offset / 14}deg`);
+}
 
 const UserCard = ({ user }) => {
   const { _id, firstName, lastName, age, gender, photoURL, about, skills } =
     user;
   const dispatch = useDispatch();
 
-  const [cardState, setCardState] = useState("enter"); // enter, idle, swipe-left, swipe-right
-  const [loadingAction, setLoadingAction] = useState(null); // 'ignored' or 'interested'
-
-  // Trigger smooth arrival animation on mount
-  useEffect(() => {
-    const timer = setTimeout(() => setCardState("idle"), 50);
-    return () => clearTimeout(timer);
-  }, [_id]);
+  const cardRef = useRef(null);
+  const gesture = useRef(null);
+  const actionInProgress = useRef(false);
+  const [loadingAction, setLoadingAction] = useState(null);
+  const [actionError, setActionError] = useState(null);
 
   const handleAction = async (status) => {
-    if (cardState.startsWith("swipe") || loadingAction) return;
+    if (actionInProgress.current) return;
 
+    actionInProgress.current = true;
+    setActionError(null);
     setLoadingAction(status);
-    // Trigger visual swipe transition
-    setCardState(status === "ignored" ? "swipe-left" : "swipe-right");
 
     try {
       await apiCall.post(`/request/send/${status}/${_id}`);
-      // Wait for the CSS animation to complete before pulling from Redux
-      setTimeout(() => {
-        dispatch(removeUserFromFeed(_id));
-      }, 350);
     } catch (error) {
-      console.error(`Error sending request:`, error);
-      // Revert if API fails
-      setCardState("idle");
+      console.error("Error sending request:", error);
+      if (cardRef.current) setSwipeOffset(cardRef.current, 0);
+      actionInProgress.current = false;
       setLoadingAction(null);
+      setActionError("Couldn't save your choice. Please try again.");
+      return;
+    }
+
+    const card = cardRef.current;
+    if (card && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const direction = status === "ignored" ? -1 : 1;
+      const travel = (document.documentElement.clientWidth + card.offsetWidth) / 2 + 24;
+      const { transform, opacity } = getComputedStyle(card);
+      const exit = card.animate(
+        [
+          { transform, opacity },
+          { opacity, offset: 0.3 },
+          { transform: `translate3d(${direction * travel}px, -12px, 0) rotate(${direction * 14}deg)`, opacity: 0 },
+        ],
+        { duration: 520, easing: "cubic-bezier(0.38, 0.15, 0.35, 1)", fill: "forwards" },
+      );
+      // An interrupted animation must not undo a choice already saved by the server.
+      await exit.finished.catch(() => {});
+    }
+
+    dispatch(removeUserFromFeed(_id));
+  };
+
+  const startSwipe = (event) => {
+    if (!event.isPrimary || event.button !== 0 || actionInProgress.current
+        || gesture.current || event.target.closest("button")) return;
+
+    const card = event.currentTarget;
+    gesture.current = {
+      id: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      width: card.offsetWidth,
+      axis: null,
+    };
+    card.setPointerCapture(event.pointerId);
+  };
+
+  const moveSwipe = (event) => {
+    const drag = gesture.current;
+    if (drag?.id !== event.pointerId) return;
+
+    const offsetX = event.clientX - drag.startX;
+    const offsetY = event.clientY - drag.startY;
+    if (!drag.axis && Math.max(Math.abs(offsetX), Math.abs(offsetY)) >= 8) {
+      drag.axis = Math.abs(offsetX) > Math.abs(offsetY) ? "x" : "y";
+    }
+    if (drag.axis !== "x") return;
+
+    const card = event.currentTarget;
+    const limit = drag.width * 0.42;
+    card.dataset.dragging = "";
+    setSwipeOffset(card, Math.max(-limit, Math.min(offsetX, limit)));
+  };
+
+  const finishSwipe = (event) => {
+    const drag = gesture.current;
+    if (drag?.id !== event.pointerId) return;
+
+    gesture.current = null;
+    const card = event.currentTarget;
+    delete card.dataset.dragging;
+
+    const offsetX = event.clientX - drag.startX;
+    const threshold = Math.max(72, drag.width * 0.25);
+    if (event.type === "pointerup" && drag.axis === "x" && Math.abs(offsetX) >= threshold) {
+      handleAction(offsetX < 0 ? "ignored" : "interested");
+    } else {
+      setSwipeOffset(card, 0);
     }
   };
 
@@ -52,24 +120,20 @@ const UserCard = ({ user }) => {
 
   const emblem = getGenderEmblem(gender);
 
-  // Dynamic classes for hardware-accelerated card movements
-  const getCardClasses = () => {
-    const base =
-      "card w-full max-w-sm bg-base-200 border border-base-300 shadow-2xl overflow-hidden transition-[transform,opacity,box-shadow] duration-300 ease-out motion-reduce:transition-none";
-    if (cardState === "enter")
-      return `${base} opacity-0 translate-y-8 scale-95`;
-    if (cardState === "swipe-left")
-      return `${base} opacity-0 -translate-x-[140%] rotate-[-15deg] pointer-events-none`;
-    if (cardState === "swipe-right")
-      return `${base} opacity-0 translate-x-[140%] rotate-[15deg] pointer-events-none`;
-    return `${base} opacity-100 translate-y-0 scale-100`;
-  };
-
   return (
-    <div className="w-full flex justify-center px-2 py-4">
-      <div className={getCardClasses()} style={{ height: "540px" }}>
+    <div className="partner-swipe-stage w-full flex justify-center px-2 py-4 overflow-x-clip">
+      <div
+        ref={cardRef}
+        className="card partner-panel partner-profile-card partner-swipe-card w-full"
+        aria-busy={!!loadingAction}
+        onPointerDown={startSwipe}
+        onPointerMove={moveSwipe}
+        onPointerUp={finishSwipe}
+        onPointerCancel={finishSwipe}
+        onLostPointerCapture={finishSwipe}
+      >
         {/* Profile Image Section */}
-        <div className="relative h-1/2 w-full bg-base-300 shrink-0">
+        <div className="partner-profile-photo relative w-full bg-base-300 shrink-0">
           <img
             src={photoURL || "https://example.com/default-avatar.png"}
             alt={`Developer profile avatar of ${firstName}`}
@@ -80,7 +144,7 @@ const UserCard = ({ user }) => {
           />
 
           {/* Subtle gradient scrim over picture for visual depth */}
-          <div className="absolute inset-0 bg-gradient-to-t from-base-200 via-transparent to-transparent opacity-60" />
+          <div className="absolute inset-0 bg-gradient-to-t from-base-200 via-transparent to-transparent opacity-35" />
 
           {/* Core Descriptive Badges */}
           <div className="absolute top-4 left-4 right-4 flex justify-between items-center z-10">
@@ -95,16 +159,16 @@ const UserCard = ({ user }) => {
           </div>
 
           {/* Swiping Status Stamps */}
-          {cardState === "swipe-left" && (
-            <div className="absolute inset-0 bg-error/20 flex items-center justify-center backdrop-blur-xs z-20 transition-all duration-200 animate-pulse">
-              <span className="border-4 border-error text-error font-black tracking-widest uppercase text-3xl px-6 py-2 rounded-xl rotate-[-12deg]" role="status">
+          {loadingAction === "ignored" && (
+            <div className="partner-swipe-label" aria-hidden="true">
+              <span className="badge bg-base-200 text-base-content border-base-300 font-bold px-4 py-3">
                 Pass
               </span>
             </div>
           )}
-          {cardState === "swipe-right" && (
-            <div className="absolute inset-0 bg-success/20 flex items-center justify-center backdrop-blur-xs z-20 transition-all duration-200 animate-pulse">
-              <span className="border-4 border-success text-success font-black tracking-widest uppercase text-3xl px-6 py-2 rounded-xl rotate-[12deg]" role="status">
+          {loadingAction === "interested" && (
+            <div className="partner-swipe-label" aria-hidden="true">
+              <span className="badge badge-primary font-bold px-4 py-3">
                 Connect
               </span>
             </div>
@@ -112,38 +176,38 @@ const UserCard = ({ user }) => {
         </div>
 
         {/* Profile Details Section */}
-        <div className="card-body p-5 flex flex-col justify-between h-1/2 bg-base-200 min-w-0">
+        <div className="card-body flex min-h-64 flex-col justify-between gap-4 min-w-0">
           <div className="min-w-0">
             {/* Identity Title Heading */}
-            <h3 className="text-xl font-bold tracking-tight text-base-content flex items-baseline gap-1.5 min-w-0">
+            <h3 className="text-2xl font-extrabold tracking-tight text-base-content flex flex-wrap items-baseline gap-x-1.5 min-w-0">
               <span className="truncate">{firstName}</span>
               {lastName && (
-                <span className="font-serif italic font-normal text-base-content/60 text-lg truncate">
+                <span className="truncate">
                   {lastName}
                 </span>
               )}
             </h3>
 
             {/* Profile Bio Description */}
-            <p className="text-sm text-base-content/70 mt-2 line-clamp-3 leading-relaxed font-medium min-h-[4.25rem] break-words">
+            <p className="text-base text-base-content/80 mt-2 line-clamp-3 leading-relaxed min-h-[4.5rem] break-words">
               {about || "No biography provided yet."}
             </p>
           </div>
 
           {/* Technical Skills Array */}
           <div className="mt-2 min-w-0">
-            <div className="flex flex-wrap gap-1.5 overflow-hidden max-h-[2rem]">
+            <div className="flex flex-wrap gap-1.5">
               {skills && skills.length > 0 ? (
                 skills.slice(0, 4).map((skill, index) => (
                   <span
                     key={index}
-                    className="badge badge-sm bg-base-300 text-base-content/80 border-base-300 font-bold uppercase tracking-wider text-[10px] truncate"
+                    className="badge partner-skill truncate"
                   >
                     {skill}
                   </span>
                 ))
               ) : (
-                <span className="text-xs italic text-base-content/40 font-medium">
+                <span className="text-sm text-base-content/65">
                   No skills cataloged
                 </span>
               )}
@@ -151,12 +215,12 @@ const UserCard = ({ user }) => {
           </div>
 
           {/* Direct Interactive Control Actions Layout */}
-          <div className="flex items-center gap-3 mt-4 pt-2 border-t border-base-300/40">
+          <div className="flex items-center gap-3 mt-1 pt-4 border-t border-base-300">
             {/* Skip Option button */}
             <button
               onClick={() => handleAction("ignored")}
               disabled={!!loadingAction}
-              className="btn btn-outline btn-error flex-1 h-12 rounded-xl font-bold tracking-wide transition-[background-color,color,border-color,transform] duration-200 group hover:bg-error hover:text-error-content active:scale-98 focus-visible:ring-2 focus-visible:ring-error/50"
+              className="btn partner-quiet-button flex-1 h-12 font-bold group active:scale-98"
               aria-label={`Pass on ${firstName}`}
             >
               {loadingAction === "ignored" ? (
@@ -175,7 +239,7 @@ const UserCard = ({ user }) => {
             <button
               onClick={() => handleAction("interested")}
               disabled={!!loadingAction}
-              className="btn btn-primary flex-1 h-12 rounded-xl font-bold tracking-wide shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-[background-color,color,border-color,transform,box-shadow] duration-200 group active:scale-98 focus-visible:ring-2 focus-visible:ring-primary/50"
+              className="btn btn-primary flex-1 h-12 font-bold group active:scale-98"
               aria-label={`Connect with ${firstName}`}
             >
               {loadingAction === "interested" ? (
@@ -190,6 +254,9 @@ const UserCard = ({ user }) => {
               )}
             </button>
           </div>
+          {actionError && (
+            <p className="text-sm text-error" role="alert">{actionError}</p>
+          )}
         </div>
       </div>
     </div>

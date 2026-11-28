@@ -37,14 +37,14 @@ const Login = () => {
   };
 
   return (
-    <div className="flex min-h-[85vh] w-full items-center justify-center p-4 sm:p-6">
-      <div className="card bg-base-200 border border-base-300 w-full max-w-md shadow-2xl rounded-2xl transition-all duration-300 hover:shadow-primary/5">
-        <div className="card-body p-6 sm:p-8">
-          <div className="text-center mb-6">
-            <h2 className="text-3xl font-serif font-black bg-linear-to-r from-primary to-secondary bg-clip-text text-transparent inline-block">
+    <div className="partner-auth flex w-full items-center justify-center px-4 sm:px-6">
+      <div className="card partner-panel max-w-md">
+        <div className="card-body p-6 sm:p-9">
+          <div className="partner-auth-intro text-center mb-6">
+            <h2 className="partner-heading">
               Welcome Back
             </h2>
-            <p className="text-sm text-base-content/60 mt-1.5 font-medium">
+            <p className="text-base text-base-content/75 mt-2">
               Log in to see who is coding nearby
             </p>
           </div>
@@ -53,13 +53,13 @@ const Login = () => {
             {/* Email Field Container */}
             <div className="form-control">
               <label htmlFor="email" className="label pt-0 pb-1.5 px-1">
-                <span className="label-text font-semibold text-base-content/70 text-xs uppercase tracking-wider">
+                <span className="label-text partner-label">
                   Email Address
                 </span>
               </label>
               <div className="relative flex items-center">
                 <svg
-                  className="absolute left-4 h-5 w-5 opacity-40 text-base-content pointer-events-none"
+                  className="absolute left-4 z-10 h-5 w-5 text-base-content/55 pointer-events-none"
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 24 24"
                   fill="none"
@@ -79,7 +79,7 @@ const Login = () => {
                   autoComplete="email"
                   spellCheck={false}
                   placeholder="name@example.com…"
-                  className="input input-bordered w-full pl-12 h-12 bg-base-100/50 rounded-xl focus:bg-base-100 focus:border-primary transition-all font-medium"
+                  className="input partner-field w-full pl-12 h-12 bg-base-100"
                   value={emailId}
                   onChange={(e) => setEmailId(e.target.value)}
                   disabled={loading}
@@ -90,13 +90,13 @@ const Login = () => {
             {/* Password Field Container */}
             <div className="form-control">
               <label htmlFor="password" className="label pt-0 pb-1.5 px-1">
-                <span className="label-text font-semibold text-base-content/70 text-xs uppercase tracking-wider">
+                <span className="label-text partner-label">
                   Password
                 </span>
               </label>
               <div className="relative flex items-center">
                 <svg
-                  className="absolute left-4 h-5 w-5 opacity-40 text-base-content pointer-events-none"
+                  className="absolute left-4 z-10 h-5 w-5 text-base-content/55 pointer-events-none"
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 24 24"
                   fill="none"
@@ -120,7 +120,7 @@ const Login = () => {
                   type="password"
                   autoComplete="current-password"
                   placeholder="••••••••"
-                  className="input input-bordered w-full pl-12 h-12 bg-base-100/50 rounded-xl focus:bg-base-100 focus:border-primary transition-all font-medium"
+                  className="input partner-field w-full pl-12 h-12 bg-base-100"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={loading}
@@ -153,7 +153,7 @@ const Login = () => {
             <div className="form-control pt-2">
               <button
                 type="submit"
-                className="btn btn-primary w-full h-12 rounded-xl text-base font-bold tracking-wide shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all duration-200"
+                className="btn btn-primary w-full h-12 text-base font-bold"
                 disabled={loading}
               >
                 {loading ? (
@@ -166,11 +166,11 @@ const Login = () => {
           </form>
 
           {/* Registration Redirect Pathway links */}
-          <div className="text-center mt-6 pt-5 border-t border-base-300/50 text-sm font-medium text-base-content/60">
+          <div className="text-center mt-5 pt-5 border-t border-base-300 text-sm text-base-content/75">
             Don't have an account?{" "}
             <Link
               to="/register"
-              className="text-primary hover:text-primary-focus font-bold transition-colors ml-1 underline underline-offset-4"
+              className="partner-link font-bold ml-1 underline underline-offset-4"
             >
               Register here
             </Link>
