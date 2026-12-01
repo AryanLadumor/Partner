@@ -1,4 +1,5 @@
 const express = require("express");
+const crypto = require("crypto");
 const { userAuth } = require("../middleware/auth");
 const router = express.Router();
 const razorpay = require("../utils/razorpay");
@@ -59,7 +60,7 @@ router.post("/payment/webhook", async (req, res) => {
   try {
     const webhookSignature = req.get("X-Razorpay-Signature");
     const isWebhookValid = validateWebhookSignature(
-      JSON.stringify(req.body),
+      req.rawBody || JSON.stringify(req.body),
       webhookSignature,
       process.env.RAZORPAY_WEBHOOK_SECRET,  
     );
@@ -68,23 +69,74 @@ router.post("/payment/webhook", async (req, res) => {
       return res.status(400).json({ msg: "Webhook signature isinvalid" });
     }
 
-    const paymentDetails = req.body.payload.payment.entity; 
+    const paymentDetails = req.body.payload.payment.entity;
 
     // update my payment status in DB
     const payment = await Payment.findOne({ orderId: paymentDetails.order_id });
+    if (!payment) {
+      return res.status(404).json({ msg: "Payment order not found" });
+    }
     payment.status = paymentDetails.status;
+    payment.paymentId = paymentDetails.id;
     await payment.save();
 
-    // update the user as premium
-    const user = await User.findOne({ _id: payment.userId });
-    user.isPremium = true;
-    user.membershipType = payment.notes.membershipType;
-    await user.save();
+    if (["captured", "paid"].includes(paymentDetails.status)) {
+      await User.findByIdAndUpdate(payment.userId, {
+        isPremium: true,
+        membershipType: payment.notes.membershipType,
+      });
+    }
 
     //return sucess response to razorpay
     res.status(200).json({ msg: "Webhook Recived Successfully" });
   } catch (error) {
-    console.dir(error);
+    console.error("Razorpay webhook error:", error);
+    return res.status(500).json({ msg: "Webhook processing failed" });
+  }
+});
+
+// Called by Razorpay Checkout after the customer completes payment.
+// This makes activation immediate; the webhook remains a retry/fallback path.
+router.post("/payment/verify", userAuth, async (req, res) => {
+  try {
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      return res.status(400).json({ msg: "Missing payment verification fields" });
+    }
+
+    const expectedSignature = crypto
+      .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
+      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+      .digest("hex");
+
+    const expectedBuffer = Buffer.from(expectedSignature, "hex");
+    const receivedBuffer = Buffer.from(razorpay_signature, "hex");
+    if (
+      expectedBuffer.length !== receivedBuffer.length ||
+      !crypto.timingSafeEqual(expectedBuffer, receivedBuffer)
+    ) {
+      return res.status(400).json({ msg: "Invalid payment signature" });
+    }
+
+    const payment = await Payment.findOne({
+      orderId: razorpay_order_id,
+      userId: req.user._id,
+    });
+    if (!payment) return res.status(404).json({ msg: "Payment order not found" });
+
+    payment.paymentId = razorpay_payment_id;
+    payment.status = "paid";
+    await payment.save();
+
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      { isPremium: true, membershipType: payment.notes.membershipType },
+      { new: true },
+    );
+    return res.json({ msg: "Payment verified", user });
+  } catch (error) {
+    console.error("Payment verification error:", error);
+    return res.status(500).json({ msg: "Payment verification failed" });
   }
 });
 

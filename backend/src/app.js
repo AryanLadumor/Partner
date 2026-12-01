@@ -30,7 +30,14 @@ const corsOptions = {
   credentials: true,
 };
 app.use(cors(corsOptions));
-app.use(express.json());
+// Keep the exact bytes for Razorpay webhook signature verification.
+app.use(express.json({
+  verify: (req, res, buffer) => {
+    if (req.originalUrl === "/payment/webhook") {
+      req.rawBody = buffer;
+    }
+  },
+}));
 app.use(cookieParser());
 
 //routers

@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from "react";
+import { useDispatch } from "react-redux";
+import { addUser } from "../../store/userSlice";
 import apiCall from "../../utils/axiosInstance";
 const Premium = () => {
   const [isUserPremium, setIsUserPremium] = useState(false);
+  const dispatch = useDispatch();
 
   useEffect(() => {
     const verifyPremiumUser = async () => {
@@ -30,7 +33,17 @@ const Premium = () => {
       name: "Partner",
       description: "Find your Patner",
       order_id: orderId,
-      // callback_url: "http://local:5173/payment-success",
+      handler: async (response) => {
+        try {
+          const verified = await apiCall.post("/payment/verify", response);
+          setIsUserPremium(true);
+          dispatch(addUser(verified.data.user));
+        } catch (error) {
+          console.error("Payment verification failed", error);
+          alert("Payment completed, but verification failed. Please refresh and try again.");
+        }
+      },
+      //callback_url: "http://local:5173/payment-success",
       prefill: {
         name: `${firstName} ${lastName}`,
         email: emailId,
