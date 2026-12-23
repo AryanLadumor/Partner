@@ -14,7 +14,7 @@ node ses_sendemail.js
 
 */
 // snippet-start:[ses.JavaScript.email.sendEmailV3]
-const { SendEmailCommand } = require("@aws-sdk/client-ses"); //!  first install it from nnpm
+const { SendEmailCommand } = require("@aws-sdk/client-ses"); //!  first install it from npm
 const { sesClient } = require("./sesClient");
 
 const createSendEmailCommand = (toAddress, fromAddress, emailObj) => {
@@ -56,7 +56,7 @@ const createSendEmailCommand = (toAddress, fromAddress, emailObj) => {
 
 const run = async (emailObj) => {
   const sendEmailCommand = createSendEmailCommand(
-    "tricoms1319@gmail.com",
+    "cocminorid3rd.com@gmail.com",
     "partner@patner.xyz",
     emailObj,
   ); // if those are not verified in AWS then they will not go throught sandBox
