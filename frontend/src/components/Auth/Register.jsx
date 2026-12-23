@@ -24,8 +24,20 @@ const Register = () => {
       setError("First name is required.");
       return;
     }
+    if (firstName.trim().length < 2 || firstName.trim().length > 15 || !/^[a-zA-Z._]+$/.test(firstName.trim())) {
+      setError("First name must be 2 to 15 characters and contain only letters, dots, and underscores.");
+      return;
+    }
+    if (lastName && (lastName.trim().length > 15 || !/^[a-zA-Z._]+$/.test(lastName.trim()))) {
+      setError("Last name must be at most 15 characters and contain only letters, dots, and underscores.");
+      return;
+    }
     if (!emailId.trim()) {
       setError("Email is required.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailId.trim())) {
+      setError("Enter a valid email address.");
       return;
     }
     if (!password) {
@@ -36,16 +48,20 @@ const Register = () => {
       setError("Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a symbol.");
       return;
     }
+    if (age !== "" && (!Number.isInteger(Number(age)) || Number(age) < 18 || Number(age) > 100)) {
+      setError("Age must be a whole number between 18 and 100.");
+      return;
+    }
 
     setError("");
     setLoading(true);
     try {
       const res = await apiCall.post("/signup", {
-        firstName,
-        lastName,
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
         age: age ? Number(age) : undefined,
         gender: gender || undefined,
-        emailId,
+        emailId: emailId.trim().toLowerCase(),
         password,
       });
       dispatch(addUser(res.data.user));
@@ -53,7 +69,6 @@ const Register = () => {
     } catch (error) {
       setError(
         error.response?.data?.error ||
-        (typeof error.response?.data === "string" ? error.response.data : null) ||
         (error.response ? "Registration failed. Please check your details." : "Could not connect to the server. Please try again."),
       );
     } finally {
@@ -74,7 +89,7 @@ const Register = () => {
             </p>
           </div>
 
-          <form onSubmit={handleRegister} className="space-y-4">
+          <form onSubmit={handleRegister} noValidate className="space-y-4">
             {/* Grid layout splitting name blocks cleanly across responsive breakpoints */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* First Name Container */}
@@ -184,7 +199,7 @@ const Register = () => {
               <div className="form-control">
                 <label htmlFor="age" className="label pt-0 pb-1.5 px-1">
                   <span className="label-text partner-label">
-                    Age (18 - 55)
+                    Age (18 - 100)
                   </span>
                 </label>
                 <input
@@ -193,7 +208,7 @@ const Register = () => {
                   type="number"
                   placeholder="24"
                   min="18"
-                  max="55"
+                  max="100"
                   className="input partner-field w-full h-12 bg-base-100"
                   value={age}
                   onChange={(e) => setAge(e.target.value)}
