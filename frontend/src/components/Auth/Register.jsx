@@ -11,6 +11,7 @@ const Register = () => {
   const [gender, setGender] = useState("");
   const [emailId, setEmailId] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -19,8 +20,20 @@ const Register = () => {
 
   const handleRegister = async (e) => {
     e.preventDefault();
-    if (!firstName || !emailId || !password) {
-      setError("First Name, Email, and Password fields are required.");
+    if (!firstName.trim()) {
+      setError("First name is required.");
+      return;
+    }
+    if (!emailId.trim()) {
+      setError("Email is required.");
+      return;
+    }
+    if (!password) {
+      setError("Password is required.");
+      return;
+    }
+    if (password.length < 8 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
+      setError("Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a symbol.");
       return;
     }
 
@@ -40,7 +53,8 @@ const Register = () => {
     } catch (error) {
       setError(
         error.response?.data?.error ||
-        "Registration details are invalid. Please check fields.",
+        (typeof error.response?.data === "string" ? error.response.data : null) ||
+        (error.response ? "Registration failed. Please check your details." : "Could not connect to the server. Please try again."),
       );
     } finally {
       setLoading(false);
@@ -134,17 +148,34 @@ const Register = () => {
                   Password *
                 </span>
               </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="new-password"
-                placeholder="At least 8 strong characters…"
-                className="input partner-field w-full h-12 bg-base-100"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={loading}
-              />
+              <div className="relative">
+                <input
+                  id="password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
+                  placeholder="At least 8 strong characters…"
+                  className="input partner-field w-full h-12 bg-base-100 pr-12"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  disabled={loading}
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-base-content/60 hover:text-base-content"
+                  disabled={loading}
+                >
+                  {showPassword ? (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0112 5c5 0 9 4.5 10 7a14 14 0 01-3.2 4.4M6.2 6.2A14.6 14.6 0 002 12c1 2.5 5 7 10 7 1.5 0 2.9-.4 4.1-1"/></svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                  )}
+                </button>
+              </div>
+              <p className="text-xs text-base-content/70 mt-1 px-1">Use 8+ characters with uppercase, lowercase, a number, and a symbol.</p>
             </div>
 
             {/* Split layout pairing age fields and gender selection row parameters */}

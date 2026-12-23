@@ -18,7 +18,7 @@ const validateSignUpData = (req) => {
         throw new Error("Invalid email address");
     }
     if (!validator.isStrongPassword(password)) {
-        throw new Error(`Password is not strong enough`); 
+        throw new Error("Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a symbol.");
     }
 }
 

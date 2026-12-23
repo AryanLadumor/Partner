@@ -77,7 +77,7 @@ router.post("/signup", async (req, res) => {
 
     res.json({ msg: "registered Succefull", user: result });
   } catch (err) {
-    res.status(400).send(err.message);
+    res.status(400).json({ error: err.message });
   }
 });
 
